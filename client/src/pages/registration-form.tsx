@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useForm, Controller } from "react-hook-form";
+import { useForm, Controller, FormProvider, useFormContext } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion, AnimatePresence } from "framer-motion";
 import { registrationSchema, type RegistrationFormData } from "@/lib/schema";
@@ -90,97 +90,46 @@ const MobileProgress = ({ currentStep }: { currentStep: number }) => (
   </div>
 );
 
-export default function RegistrationForm() {
-  const [step, setStep] = useState(1);
-  const { toast } = useToast();
-  
-  const form = useForm<RegistrationFormData>({
-    resolver: zodResolver(registrationSchema),
-    mode: "onChange",
-    defaultValues: {
-      referralSource: [],
-    }
-  });
+// Modern Input Wrapper
+const FormField = ({ label, error, required, children, className }: any) => (
+  <div className={cn("space-y-1.5", className)}>
+    <Label className="text-sm font-medium text-gray-700 flex items-center">
+      {label}
+      {required && <span className="text-red-500 ml-1 text-xs">*</span>}
+    </Label>
+    {children}
+    {error && (
+      <motion.p 
+        initial={{ opacity: 0, y: -5 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="text-xs text-red-500 font-medium ml-1"
+      >
+        {error.message}
+      </motion.p>
+    )}
+  </div>
+);
 
-  const { control, handleSubmit, trigger, watch, formState: { errors, isValid } } = form;
-  const formData = watch();
-
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [step]);
-
-  const nextStep = async () => {
-    let fieldsToValidate: any[] = [];
-    switch (step) {
-      case 1: fieldsToValidate = ["firstName", "lastName", "email", "dob", "coApplicantFirstName", "coApplicantLastName", "coApplicantDob", "coApplicantGender"]; break;
-      case 2: fieldsToValidate = ["gender", "maritalStatus", "annualIncome"]; break;
-      case 3: fieldsToValidate = ["streetAddress", "city", "state", "zip", "contactNumber"]; break;
-      case 4: fieldsToValidate = ["householdSize", "education", "ruralStatus", "englishProficiency"]; break;
-      case 5: fieldsToValidate = ["veteran", "military", "race", "referralSource", "workshopDate"]; break;
-      case 6: fieldsToValidate = ["consent"]; break;
-    }
-
-    const isStepValid = await trigger(fieldsToValidate);
-    if (isStepValid) {
-      if (step < TOTAL_STEPS) setStep(s => s + 1);
-    } else {
-      toast({
-        title: "Check your information",
-        description: "Please fill out all required fields to continue.",
-        variant: "destructive",
-      });
-    }
-  };
-
-  const prevStep = () => { if (step > 1) setStep(s => s - 1); };
-
-  const onSubmit = (data: RegistrationFormData) => {
-    console.log("Form Data:", data);
-    toast({
-      title: "Registration Complete",
-      description: "We've received your information successfully.",
-      className: "bg-primary text-primary-foreground border-none",
-    });
-  };
-
-  // Modern Input Wrapper
-  const FormField = ({ label, error, required, children, className }: any) => (
-    <div className={cn("space-y-1.5", className)}>
-      <Label className="text-sm font-medium text-gray-700 flex items-center">
-        {label}
-        {required && <span className="text-red-500 ml-1 text-xs">*</span>}
-      </Label>
-      {children}
-      {error && (
-        <motion.p 
-          initial={{ opacity: 0, y: -5 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-xs text-red-500 font-medium ml-1"
-        >
-          {error.message}
-        </motion.p>
-      )}
-    </div>
-  );
-
-  const Step1 = () => (
+const Step1 = () => {
+  const { register, control, formState: { errors } } = useFormContext<RegistrationFormData>();
+  return (
     <div className="space-y-8">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <FormField label="First Name" required error={errors.firstName}>
-          <Input {...form.register("firstName")} placeholder="Jane" className="bg-gray-50/50 border-gray-200 focus:bg-white transition-all h-11" />
+          <Input {...register("firstName")} placeholder="Jane" className="bg-gray-50/50 border-gray-200 focus:bg-white transition-all h-11" />
         </FormField>
         <FormField label="Last Name" required error={errors.lastName}>
-          <Input {...form.register("lastName")} placeholder="Doe" className="bg-gray-50/50 border-gray-200 focus:bg-white transition-all h-11" />
+          <Input {...register("lastName")} placeholder="Doe" className="bg-gray-50/50 border-gray-200 focus:bg-white transition-all h-11" />
         </FormField>
         <FormField label="Email Address" required error={errors.email}>
-          <Input type="email" {...form.register("email")} placeholder="jane@example.com" className="bg-gray-50/50 border-gray-200 focus:bg-white transition-all h-11" />
+          <Input type="email" {...register("email")} placeholder="jane@example.com" className="bg-gray-50/50 border-gray-200 focus:bg-white transition-all h-11" />
         </FormField>
         <FormField label="Date of Birth" required error={errors.dob}>
           <Input 
             type="date" 
             min="1900-01-01" 
             max="2100-01-01" 
-            {...form.register("dob")} 
+            {...register("dob")} 
             className="bg-gray-50/50 border-gray-200 focus:bg-white transition-all h-11 w-full block" 
           />
         </FormField>
@@ -199,17 +148,17 @@ export default function RegistrationForm() {
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <FormField label="Co-Applicant First Name" error={errors.coApplicantFirstName}>
-            <Input {...form.register("coApplicantFirstName")} className="bg-white border-transparent shadow-sm focus:border-primary/20 h-11" />
+            <Input {...register("coApplicantFirstName")} className="bg-white border-transparent shadow-sm focus:border-primary/20 h-11" />
           </FormField>
           <FormField label="Co-Applicant Last Name" error={errors.coApplicantLastName}>
-            <Input {...form.register("coApplicantLastName")} className="bg-white border-transparent shadow-sm focus:border-primary/20 h-11" />
+            <Input {...register("coApplicantLastName")} className="bg-white border-transparent shadow-sm focus:border-primary/20 h-11" />
           </FormField>
           <FormField label="Date of Birth" error={errors.coApplicantDob}>
             <Input 
               type="date" 
               min="1900-01-01" 
               max="2100-01-01"
-              {...form.register("coApplicantDob")} 
+              {...register("coApplicantDob")} 
               className="bg-white border-transparent shadow-sm focus:border-primary/20 h-11 w-full block" 
             />
           </FormField>
@@ -235,8 +184,11 @@ export default function RegistrationForm() {
       </div>
     </div>
   );
+};
 
-  const Step2 = () => (
+const Step2 = () => {
+  const { register, control, formState: { errors } } = useFormContext<RegistrationFormData>();
+  return (
     <div className="space-y-8 max-w-2xl mx-auto">
       <FormField label="Gender" required error={errors.gender}>
         <Controller
@@ -283,7 +235,7 @@ export default function RegistrationForm() {
         <div className="relative">
           <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 font-medium">$</span>
           <Input 
-            {...form.register("annualIncome")} 
+            {...register("annualIncome")} 
             className="pl-8 h-12 text-lg font-medium bg-gray-50/50 border-gray-200" 
             placeholder="0"
           />
@@ -292,44 +244,50 @@ export default function RegistrationForm() {
       </FormField>
     </div>
   );
+};
 
-  const Step3 = () => (
+const Step3 = () => {
+  const { register, formState: { errors } } = useFormContext<RegistrationFormData>();
+  return (
     <div className="space-y-6">
       <FormField label="Street Address" required error={errors.streetAddress}>
-        <Input {...form.register("streetAddress")} className="h-11 bg-gray-50/50 border-gray-200" placeholder="123 Main St" />
+        <Input {...register("streetAddress")} className="h-11 bg-gray-50/50 border-gray-200" placeholder="123 Main St" />
       </FormField>
 
       <div className="grid grid-cols-1 md:grid-cols-6 gap-6">
         <div className="md:col-span-3">
           <FormField label="City" required error={errors.city}>
-            <Input {...form.register("city")} className="h-11 bg-gray-50/50 border-gray-200" placeholder="New York" />
+            <Input {...register("city")} className="h-11 bg-gray-50/50 border-gray-200" placeholder="New York" />
           </FormField>
         </div>
         <div className="md:col-span-1">
           <FormField label="State" required error={errors.state}>
-             <Input {...form.register("state")} className="h-11 bg-gray-50/50 border-gray-200" placeholder="NY" />
+             <Input {...register("state")} className="h-11 bg-gray-50/50 border-gray-200" placeholder="NY" />
           </FormField>
         </div>
         <div className="md:col-span-2">
           <FormField label="ZIP Code" required error={errors.zip}>
-            <Input {...form.register("zip")} className="h-11 bg-gray-50/50 border-gray-200" placeholder="10001" maxLength={5} />
+            <Input {...register("zip")} className="h-11 bg-gray-50/50 border-gray-200" placeholder="10001" maxLength={5} />
           </FormField>
         </div>
       </div>
 
       <FormField label="Contact Number" required error={errors.contactNumber}>
-        <Input type="tel" {...form.register("contactNumber")} className="h-11 bg-gray-50/50 border-gray-200" placeholder="(555) 123-4567" />
+        <Input type="tel" {...register("contactNumber")} className="h-11 bg-gray-50/50 border-gray-200" placeholder="(555) 123-4567" />
       </FormField>
     </div>
   );
+};
 
-  const Step4 = () => (
+const Step4 = () => {
+  const { register, control, formState: { errors } } = useFormContext<RegistrationFormData>();
+  return (
     <div className="space-y-8 max-w-2xl mx-auto">
       <FormField label="Household Size" required error={errors.householdSize}>
         <Input 
           type="number" 
           min="1"
-          {...form.register("householdSize")} 
+          {...register("householdSize")} 
           className="h-12 bg-gray-50/50 border-gray-200"
         />
       </FormField>
@@ -394,8 +352,11 @@ export default function RegistrationForm() {
       </FormField>
     </div>
   );
+};
 
-  const Step5 = () => (
+const Step5 = () => {
+  const { control, formState: { errors } } = useFormContext<RegistrationFormData>();
+  return (
     <div className="space-y-8">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         <FormField label="Are you a veteran?" required error={errors.veteran}>
@@ -522,8 +483,11 @@ export default function RegistrationForm() {
       </FormField>
     </div>
   );
+};
 
-  const Step6 = () => (
+const Step6 = () => {
+  const { control, formState: { errors } } = useFormContext<RegistrationFormData>();
+  return (
     <div className="text-center py-4">
       <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
         <Home className="w-10 h-10 text-primary" />
@@ -583,6 +547,59 @@ export default function RegistrationForm() {
       </div>
     </div>
   );
+};
+
+export default function RegistrationForm() {
+  const [step, setStep] = useState(1);
+  const { toast } = useToast();
+  
+  const form = useForm<RegistrationFormData>({
+    resolver: zodResolver(registrationSchema),
+    mode: "onChange",
+    defaultValues: {
+      referralSource: [],
+    }
+  });
+
+  const { handleSubmit, trigger, watch, formState: { isValid } } = form;
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [step]);
+
+  const nextStep = async () => {
+    let fieldsToValidate: any[] = [];
+    switch (step) {
+      case 1: fieldsToValidate = ["firstName", "lastName", "email", "dob", "coApplicantFirstName", "coApplicantLastName", "coApplicantDob", "coApplicantGender"]; break;
+      case 2: fieldsToValidate = ["gender", "maritalStatus", "annualIncome"]; break;
+      case 3: fieldsToValidate = ["streetAddress", "city", "state", "zip", "contactNumber"]; break;
+      case 4: fieldsToValidate = ["householdSize", "education", "ruralStatus", "englishProficiency"]; break;
+      case 5: fieldsToValidate = ["veteran", "military", "race", "referralSource", "workshopDate"]; break;
+      case 6: fieldsToValidate = ["consent"]; break;
+    }
+
+    const isStepValid = await trigger(fieldsToValidate);
+    if (isStepValid) {
+      if (step < TOTAL_STEPS) setStep(s => s + 1);
+    } else {
+      toast({
+        title: "Check your information",
+        description: "Please fill out all required fields to continue.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const prevStep = () => { if (step > 1) setStep(s => s - 1); };
+
+  const onSubmit = (data: RegistrationFormData) => {
+    console.log("Form Data:", data);
+    toast({
+      title: "Registration Complete",
+      description: "We've received your information successfully.",
+      className: "bg-primary text-primary-foreground border-none",
+    });
+  };
 
   return (
     <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8 font-sans selection:bg-primary/20">
@@ -614,58 +631,60 @@ export default function RegistrationForm() {
         <Card className="border-0 shadow-2xl shadow-gray-200/50 bg-white/80 backdrop-blur-xl rounded-3xl overflow-hidden ring-1 ring-gray-100">
           <div className="h-2 bg-gradient-to-r from-primary/80 to-primary w-full" />
           <CardContent className="p-6 md:p-12">
-            <form onSubmit={handleSubmit(onSubmit)}>
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div
-                  key={step}
-                  initial={{ opacity: 0, y: 10, scale: 0.98 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -10, scale: 0.98 }}
-                  transition={{ duration: 0.3, ease: "easeOut" }}
-                  className="min-h-[400px]"
-                >
-                  {step === 1 && <Step1 />}
-                  {step === 2 && <Step2 />}
-                  {step === 3 && <Step3 />}
-                  {step === 4 && <Step4 />}
-                  {step === 5 && <Step5 />}
-                  {step === 6 && <Step6 />}
-                </motion.div>
-              </AnimatePresence>
+            <FormProvider {...form}>
+              <form onSubmit={handleSubmit(onSubmit)}>
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={step}
+                    initial={{ opacity: 0, y: 10, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -10, scale: 0.98 }}
+                    transition={{ duration: 0.3, ease: "easeOut" }}
+                    className="min-h-[400px]"
+                  >
+                    {step === 1 && <Step1 />}
+                    {step === 2 && <Step2 />}
+                    {step === 3 && <Step3 />}
+                    {step === 4 && <Step4 />}
+                    {step === 5 && <Step5 />}
+                    {step === 6 && <Step6 />}
+                  </motion.div>
+                </AnimatePresence>
 
-              <div className="flex justify-between items-center mt-12 pt-8 border-t border-gray-100">
-                <Button 
-                  type="button" 
-                  variant="ghost" 
-                  onClick={prevStep}
-                  disabled={step === 1}
-                  className={cn(
-                    "text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-full px-6",
-                    step === 1 && "invisible"
-                  )}
-                >
-                  <ChevronLeft className="w-4 h-4 mr-2" /> Back
-                </Button>
-
-                {step < 6 ? (
+                <div className="flex justify-between items-center mt-12 pt-8 border-t border-gray-100">
                   <Button 
                     type="button" 
-                    onClick={nextStep}
-                    className="bg-primary hover:bg-primary/90 text-white rounded-full px-8 h-12 shadow-lg shadow-primary/20 transition-all hover:scale-105 active:scale-95 text-base font-medium"
+                    variant="ghost" 
+                    onClick={prevStep}
+                    disabled={step === 1}
+                    className={cn(
+                      "text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-full px-6",
+                      step === 1 && "invisible"
+                    )}
                   >
-                    Next Step <ArrowRight className="w-4 h-4 ml-2" />
+                    <ChevronLeft className="w-4 h-4 mr-2" /> Back
                   </Button>
-                ) : (
-                  <Button 
-                    type="submit" 
-                    disabled={!isValid && watch("consent") !== "accept"}
-                    className="bg-primary hover:bg-primary/90 text-white rounded-full px-10 h-14 shadow-xl shadow-primary/30 transition-all hover:scale-105 active:scale-95 text-lg font-bold"
-                  >
-                    Complete Registration
-                  </Button>
-                )}
-              </div>
-            </form>
+
+                  {step < 6 ? (
+                    <Button 
+                      type="button" 
+                      onClick={nextStep}
+                      className="bg-primary hover:bg-primary/90 text-white rounded-full px-8 h-12 shadow-lg shadow-primary/20 transition-all hover:scale-105 active:scale-95 text-base font-medium"
+                    >
+                      Next Step <ArrowRight className="w-4 h-4 ml-2" />
+                    </Button>
+                  ) : (
+                    <Button 
+                      type="submit" 
+                      disabled={!isValid && watch("consent") !== "accept"}
+                      className="bg-primary hover:bg-primary/90 text-white rounded-full px-10 h-14 shadow-xl shadow-primary/30 transition-all hover:scale-105 active:scale-95 text-lg font-bold"
+                    >
+                      Complete Registration
+                    </Button>
+                  )}
+                </div>
+              </form>
+            </FormProvider>
           </CardContent>
         </Card>
         
