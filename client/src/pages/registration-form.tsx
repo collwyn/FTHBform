@@ -596,13 +596,63 @@ export default function RegistrationForm() {
 
   const prevStep = () => { if (step > 1) setStep(s => s - 1); };
 
-  const onSubmit = (data: RegistrationFormData) => {
-    console.log("Form Data:", data);
-    toast({
-      title: "Registration Complete",
-      description: "We've received your information successfully.",
-      className: "bg-primary text-primary-foreground border-none",
-    });
+  const onSubmit = async (data: RegistrationFormData) => {
+    // Prepare data payload for Make.com webhook
+    const payload = {
+      "ZIP": data.zip,
+      "City": data.city,
+      "Date": new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }),
+      "Email": data.email,
+      "State": data.state,
+      "Gender": data.gender,
+      "Last Name": data.lastName,
+      "First Name": data.firstName,
+      "Your Race?": data.race,
+      "Rural Status": data.ruralStatus,
+      "Date of Birth": data.dob,
+      "Contact Number": data.contactNumber,
+      "Marital Status": data.maritalStatus,
+      "Street Address": data.streetAddress,
+      "Are you a veteran?": data.veteran,
+      "Co-Applicant's DOB": data.coApplicantDob || "",
+      "English Proficiency": data.englishProficiency,
+      "Co-Applicant's Gender": data.coApplicantGender || "",
+      "Co-Applicant Last Name": data.coApplicantLastName || "",
+      "No Label field_cf17a04": (data.coApplicantFirstName || data.coApplicantLastName) ? "Yes" : "",
+      "Annual Household Income": data.annualIncome,
+      "Co-Applicant First Name": data.coApplicantFirstName || "",
+      "Your Highest Level of Education": data.education,
+      "Are you currently in the military?": data.military,
+      "How Many People live in your household?": data.householdSize,
+      "How did you hear about us? (check all that apply)": data.referralSource.join(", "),
+      "On what date would you like to attend the workshop?": data.workshopDate
+    };
+
+    try {
+      // Send data to webhook
+      await fetch("https://hook.us2.make.com/oj3tblk9k0t7938wb65wf1a3viw2d58v", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+
+      console.log("Form Data Submitted:", payload);
+      
+      toast({
+        title: "Registration Complete",
+        description: "We've received your information successfully.",
+        className: "bg-primary text-primary-foreground border-none",
+      });
+    } catch (error) {
+      console.error("Submission Error:", error);
+      toast({
+        title: "Submission Error",
+        description: "There was a problem sending your registration. Please try again.",
+        variant: "destructive",
+      });
+    }
   };
 
   return (
