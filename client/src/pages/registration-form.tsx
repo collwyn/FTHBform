@@ -9,55 +9,86 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { CalendarIcon, ChevronLeft, ChevronRight, Check, CheckCircle2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Check, CheckCircle2, Home, ArrowRight, User, Users, MapPin, GraduationCap, Flag } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 
 const TOTAL_STEPS = 6;
 
-// Progress Indicator Component
+// Modern Progress Indicator
 const ProgressIndicator = ({ currentStep }: { currentStep: number }) => {
+  const steps = [
+    { label: "Personal", icon: User },
+    { label: "Demographics", icon: Users },
+    { label: "Location", icon: MapPin },
+    { label: "Background", icon: GraduationCap },
+    { label: "Details", icon: Flag },
+    { label: "Finish", icon: CheckCircle2 },
+  ];
+
   return (
-    <div className="w-full mb-8">
-      <div className="flex justify-between items-center relative">
-        {/* Connecting Line */}
-        <div className="absolute top-1/2 left-0 w-full h-0.5 bg-gray-200 -z-10" />
+    <div className="w-full mb-10 hidden md:block">
+      <div className="flex justify-between items-center relative max-w-3xl mx-auto">
+        {/* Background Line */}
+        <div className="absolute top-5 left-0 w-full h-1 bg-gray-100 rounded-full -z-10" />
         
-        {Array.from({ length: TOTAL_STEPS }).map((_, idx) => {
+        {/* Active Line Progress */}
+        <div 
+          className="absolute top-5 left-0 h-1 bg-primary rounded-full -z-10 transition-all duration-500 ease-out"
+          style={{ width: `${((currentStep - 1) / (TOTAL_STEPS - 1)) * 100}%` }}
+        />
+        
+        {steps.map((s, idx) => {
           const stepNum = idx + 1;
           const isActive = stepNum === currentStep;
           const isCompleted = stepNum < currentStep;
+          const Icon = s.icon;
           
           return (
-            <div key={stepNum} className="flex flex-col items-center bg-white px-2">
+            <div key={stepNum} className="flex flex-col items-center group">
               <div
                 className={cn(
-                  "w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm transition-all duration-300 border-2",
+                  "w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 border-4 z-10",
                   isActive
-                    ? "bg-[#00844a] border-[#00844a] text-white scale-110 shadow-lg"
+                    ? "bg-primary border-primary-foreground text-white shadow-lg scale-110"
                     : isCompleted
-                    ? "bg-[#00844a] border-[#00844a] text-white"
-                    : "bg-white border-gray-300 text-gray-500"
+                    ? "bg-primary border-white text-white"
+                    : "bg-white border-gray-100 text-gray-300"
                 )}
               >
-                {isCompleted ? <Check className="w-5 h-5" /> : stepNum}
+                <Icon className="w-4 h-4" />
               </div>
               <span className={cn(
-                "text-xs mt-2 font-medium absolute -bottom-6 w-20 text-center transition-colors",
-                isActive ? "text-[#00844a]" : "text-gray-400"
+                "text-xs mt-3 font-semibold transition-colors duration-300 absolute -bottom-6 w-24 text-center",
+                isActive ? "text-primary" : isCompleted ? "text-gray-500" : "text-gray-300"
               )}>
-                Step {stepNum}
+                {s.label}
               </span>
             </div>
           );
         })}
       </div>
-      <div className="h-6"></div> {/* Spacer for text */}
     </div>
   );
 };
+
+// Mobile Progress
+const MobileProgress = ({ currentStep }: { currentStep: number }) => (
+  <div className="md:hidden w-full mb-6">
+    <div className="flex justify-between items-end mb-2">
+      <span className="text-sm font-semibold text-primary">Step {currentStep}</span>
+      <span className="text-xs text-muted-foreground">of {TOTAL_STEPS}</span>
+    </div>
+    <div className="h-2 w-full bg-secondary rounded-full overflow-hidden">
+      <div 
+        className="h-full bg-primary transition-all duration-500 ease-out rounded-full"
+        style={{ width: `${(currentStep / TOTAL_STEPS) * 100}%` }}
+      />
+    </div>
+  </div>
+);
 
 export default function RegistrationForm() {
   const [step, setStep] = useState(1);
@@ -74,578 +105,512 @@ export default function RegistrationForm() {
   const { control, handleSubmit, trigger, watch, formState: { errors, isValid } } = form;
   const formData = watch();
 
-  // Scroll to top on step change
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [step]);
 
   const nextStep = async () => {
     let fieldsToValidate: any[] = [];
-    
-    // Define fields to validate per step
     switch (step) {
-      case 1:
-        fieldsToValidate = ["firstName", "lastName", "email", "dob", "coApplicantFirstName", "coApplicantLastName", "coApplicantDob", "coApplicantGender"];
-        break;
-      case 2:
-        fieldsToValidate = ["gender", "maritalStatus", "annualIncome"];
-        break;
-      case 3:
-        fieldsToValidate = ["streetAddress", "city", "state", "zip", "contactNumber"];
-        break;
-      case 4:
-        fieldsToValidate = ["householdSize", "education", "ruralStatus", "englishProficiency"];
-        break;
-      case 5:
-        fieldsToValidate = ["veteran", "military", "race", "referralSource", "workshopDate"];
-        break;
-      case 6:
-        fieldsToValidate = ["consent"];
-        break;
+      case 1: fieldsToValidate = ["firstName", "lastName", "email", "dob", "coApplicantFirstName", "coApplicantLastName", "coApplicantDob", "coApplicantGender"]; break;
+      case 2: fieldsToValidate = ["gender", "maritalStatus", "annualIncome"]; break;
+      case 3: fieldsToValidate = ["streetAddress", "city", "state", "zip", "contactNumber"]; break;
+      case 4: fieldsToValidate = ["householdSize", "education", "ruralStatus", "englishProficiency"]; break;
+      case 5: fieldsToValidate = ["veteran", "military", "race", "referralSource", "workshopDate"]; break;
+      case 6: fieldsToValidate = ["consent"]; break;
     }
 
     const isStepValid = await trigger(fieldsToValidate);
-    
     if (isStepValid) {
-      if (step < TOTAL_STEPS) {
-        setStep(s => s + 1);
-      } else {
-        // Final submit logic handled by handleSubmit
-      }
+      if (step < TOTAL_STEPS) setStep(s => s + 1);
     } else {
       toast({
-        title: "Please fix the errors",
-        description: "Some fields are missing or invalid.",
+        title: "Check your information",
+        description: "Please fill out all required fields to continue.",
         variant: "destructive",
       });
     }
   };
 
-  const prevStep = () => {
-    if (step > 1) setStep(s => s - 1);
-  };
+  const prevStep = () => { if (step > 1) setStep(s => s - 1); };
 
   const onSubmit = (data: RegistrationFormData) => {
-    console.log("Form Data Submitted:", data);
-    
-    // Prepare data for "Make" format as requested
-    const formattedData = {
-      "ZIP": data.zip,
-      "City": data.city,
-      "Date": new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }),
-      "Email": data.email,
-      "State": data.state,
-      "Gender": data.gender,
-      "Last Name": data.lastName,
-      "First Name": data.firstName,
-      "Your Race?": data.race,
-      "Rural Status": data.ruralStatus,
-      "Date of Birth": data.dob,
-      "Contact Number": data.contactNumber,
-      "Marital Status": data.maritalStatus,
-      "Street Address": data.streetAddress,
-      "Are you a veteran?": data.veteran,
-      "Co-Applicant's DOB": data.coApplicantDob || "",
-      "English Proficiency": data.englishProficiency,
-      "Co-Applicant's Gender": data.coApplicantGender || "",
-      "Co-Applicant Last Name": data.coApplicantLastName || "",
-      "No Label field_cf17a04": (data.coApplicantFirstName || data.coApplicantLastName) ? "Yes" : "",
-      "Annual Household Income": data.annualIncome,
-      "Co-Applicant First Name": data.coApplicantFirstName || "",
-      "Your Highest Level of Education": data.education,
-      "Are you currently in the military?": data.military,
-      "How Many People live in your household?": data.householdSize,
-      "How did you hear about us? (check all that apply)": data.referralSource.join(", "),
-      "On what date would you like to attend the workshop?": data.workshopDate
-    };
-
-    console.log("Formatted payload:", formattedData);
-
+    console.log("Form Data:", data);
     toast({
-      title: "Success!",
-      description: "Your registration has been submitted successfully.",
-      className: "bg-[#00844a] text-white border-none",
+      title: "Registration Complete",
+      description: "We've received your information successfully.",
+      className: "bg-primary text-primary-foreground border-none",
     });
-
-    // In a real app, we would POST this to the webhook here
   };
 
+  // Modern Input Wrapper
+  const FormField = ({ label, error, required, children, className }: any) => (
+    <div className={cn("space-y-1.5", className)}>
+      <Label className="text-sm font-medium text-gray-700 flex items-center">
+        {label}
+        {required && <span className="text-red-500 ml-1 text-xs">*</span>}
+      </Label>
+      {children}
+      {error && (
+        <motion.p 
+          initial={{ opacity: 0, y: -5 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="text-xs text-red-500 font-medium ml-1"
+        >
+          {error.message}
+        </motion.p>
+      )}
+    </div>
+  );
+
   const Step1 = () => (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="space-y-2">
-          <Label htmlFor="firstName">First Name <span className="text-red-500">*</span></Label>
-          <Input id="firstName" {...form.register("firstName")} placeholder="First Name" data-testid="input-firstName" />
-          {errors.firstName && <p className="text-sm text-red-500">{errors.firstName.message}</p>}
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="lastName">Last Name <span className="text-red-500">*</span></Label>
-          <Input id="lastName" {...form.register("lastName")} placeholder="Last Name" data-testid="input-lastName" />
-          {errors.lastName && <p className="text-sm text-red-500">{errors.lastName.message}</p>}
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="email">Email <span className="text-red-500">*</span></Label>
-          <Input id="email" type="email" {...form.register("email")} placeholder="Email" data-testid="input-email" />
-          {errors.email && <p className="text-sm text-red-500">{errors.email.message}</p>}
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="dob">Date of Birth <span className="text-red-500">*</span></Label>
-          <Input id="dob" type="date" {...form.register("dob")} data-testid="input-dob" />
-          {errors.dob && <p className="text-sm text-red-500">{errors.dob.message}</p>}
-        </div>
+        <FormField label="First Name" required error={errors.firstName}>
+          <Input {...form.register("firstName")} placeholder="Jane" className="bg-gray-50/50 border-gray-200 focus:bg-white transition-all h-11" />
+        </FormField>
+        <FormField label="Last Name" required error={errors.lastName}>
+          <Input {...form.register("lastName")} placeholder="Doe" className="bg-gray-50/50 border-gray-200 focus:bg-white transition-all h-11" />
+        </FormField>
+        <FormField label="Email Address" required error={errors.email}>
+          <Input type="email" {...form.register("email")} placeholder="jane@example.com" className="bg-gray-50/50 border-gray-200 focus:bg-white transition-all h-11" />
+        </FormField>
+        <FormField label="Date of Birth" required error={errors.dob}>
+          <Input type="date" {...form.register("dob")} className="bg-gray-50/50 border-gray-200 focus:bg-white transition-all h-11" />
+        </FormField>
       </div>
 
-      <div className="bg-gray-50 p-6 rounded-lg border border-gray-100 mt-8">
-        <h3 className="font-semibold text-lg text-gray-800 mb-2">Co-Applicant Information</h3>
-        <p className="text-sm text-gray-500 mb-6">If you own or are looking to purchase a home with a co-applicant please fill out his/her information. If not leave it blank.</p>
+      <div className="rounded-2xl bg-secondary/30 p-8 border border-secondary/50">
+        <div className="flex items-start space-x-4 mb-6">
+          <div className="p-2 bg-white rounded-lg shadow-sm">
+            <Users className="w-5 h-5 text-primary" />
+          </div>
+          <div>
+            <h3 className="font-heading font-semibold text-lg text-gray-900">Co-Applicant</h3>
+            <p className="text-sm text-muted-foreground mt-1">Optional. Only fill this if you are purchasing with someone else.</p>
+          </div>
+        </div>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="space-y-2">
-            <Label htmlFor="coApplicantFirstName">Co-Applicant's First Name</Label>
-            <Input id="coApplicantFirstName" {...form.register("coApplicantFirstName")} placeholder="Co-Applicant's First Name" data-testid="input-coApplicantFirstName" />
-            {errors.coApplicantFirstName && <p className="text-sm text-red-500">{errors.coApplicantFirstName.message}</p>}
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="coApplicantLastName">Co-Applicant's Last Name</Label>
-            <Input id="coApplicantLastName" {...form.register("coApplicantLastName")} placeholder="Co-Applicant's Last Name" data-testid="input-coApplicantLastName" />
-            {errors.coApplicantLastName && <p className="text-sm text-red-500">{errors.coApplicantLastName.message}</p>}
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="coApplicantDob">Co-Applicant's Date of Birth</Label>
-            <Input id="coApplicantDob" type="date" {...form.register("coApplicantDob")} data-testid="input-coApplicantDob" />
-            {errors.coApplicantDob && <p className="text-sm text-red-500">{errors.coApplicantDob.message}</p>}
-          </div>
-          <div className="space-y-2">
-            <Label>Co-Applicant's Gender</Label>
+          <FormField label="Co-Applicant First Name" error={errors.coApplicantFirstName}>
+            <Input {...form.register("coApplicantFirstName")} className="bg-white border-transparent shadow-sm focus:border-primary/20 h-11" />
+          </FormField>
+          <FormField label="Co-Applicant Last Name" error={errors.coApplicantLastName}>
+            <Input {...form.register("coApplicantLastName")} className="bg-white border-transparent shadow-sm focus:border-primary/20 h-11" />
+          </FormField>
+          <FormField label="Date of Birth" error={errors.coApplicantDob}>
+            <Input type="date" {...form.register("coApplicantDob")} className="bg-white border-transparent shadow-sm focus:border-primary/20 h-11" />
+          </FormField>
+          <FormField label="Gender" error={errors.coApplicantGender}>
             <Controller
               control={control}
               name="coApplicantGender"
               render={({ field }) => (
-                <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-4">
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="Male" id="co-male" />
-                    <Label htmlFor="co-male">Male</Label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="Female" id="co-female" />
-                    <Label htmlFor="co-female">Female</Label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="Non-Conforming" id="co-nc" />
-                    <Label htmlFor="co-nc">Non-Conforming</Label>
-                  </div>
-                </RadioGroup>
+                <Select onValueChange={field.onChange} value={field.value}>
+                  <SelectTrigger className="bg-white border-transparent shadow-sm h-11">
+                    <SelectValue placeholder="Select gender" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Male">Male</SelectItem>
+                    <SelectItem value="Female">Female</SelectItem>
+                    <SelectItem value="Non-Conforming">Non-Conforming</SelectItem>
+                  </SelectContent>
+                </Select>
               )}
             />
-            {errors.coApplicantGender && <p className="text-sm text-red-500">{errors.coApplicantGender.message}</p>}
-          </div>
+          </FormField>
         </div>
       </div>
     </div>
   );
 
   const Step2 = () => (
-    <div className="space-y-8">
-      <div className="space-y-4">
-        <Label className="text-lg">Gender <span className="text-red-500">*</span></Label>
+    <div className="space-y-8 max-w-2xl mx-auto">
+      <FormField label="Gender" required error={errors.gender}>
         <Controller
           control={control}
           name="gender"
           render={({ field }) => (
-            <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-wrap gap-6">
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="Male" id="gender-male" />
-                <Label htmlFor="gender-male">Male</Label>
-              </div>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="Female" id="gender-female" />
-                <Label htmlFor="gender-female">Female</Label>
-              </div>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="Non-Conforming" id="gender-nc" />
-                <Label htmlFor="gender-nc">Non-Conforming</Label>
-              </div>
-            </RadioGroup>
+            <div className="grid grid-cols-3 gap-3">
+              {["Male", "Female", "Non-Conforming"].map((opt) => (
+                <label key={opt} className={cn(
+                  "cursor-pointer flex flex-col items-center justify-center p-4 rounded-xl border transition-all duration-200",
+                  field.value === opt 
+                    ? "bg-primary/5 border-primary text-primary font-medium ring-1 ring-primary" 
+                    : "bg-white border-gray-200 hover:border-gray-300 hover:bg-gray-50 text-gray-600"
+                )}>
+                  <RadioGroupItem value={opt} id={`g-${opt}`} className="sr-only" />
+                  <span className="text-sm">{opt}</span>
+                </label>
+              ))}
+            </div>
           )}
         />
-        {errors.gender && <p className="text-sm text-red-500">{errors.gender.message}</p>}
-      </div>
+      </FormField>
 
-      <div className="space-y-4">
-        <Label className="text-lg">Marital Status <span className="text-red-500">*</span></Label>
+      <FormField label="Marital Status" required error={errors.maritalStatus}>
         <Controller
           control={control}
           name="maritalStatus"
           render={({ field }) => (
-            <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {[
-                "Married", "Single", "Separated", "Divorced", "Widowed", 
-                "Domestic Partnership", "Rather Not Say"
-              ].map((status) => (
-                <div key={status} className="flex items-center space-x-2">
-                  <RadioGroupItem value={status} id={`ms-${status}`} />
-                  <Label htmlFor={`ms-${status}`}>{status}</Label>
-                </div>
-              ))}
-            </RadioGroup>
+            <Select onValueChange={field.onChange} value={field.value}>
+              <SelectTrigger className="h-12 bg-gray-50/50 border-gray-200">
+                <SelectValue placeholder="Select marital status" />
+              </SelectTrigger>
+              <SelectContent>
+                {["Married", "Single", "Separated", "Divorced", "Widowed", "Domestic Partnership", "Rather Not Say"].map(s => (
+                  <SelectItem key={s} value={s}>{s}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           )}
         />
-        {errors.maritalStatus && <p className="text-sm text-red-500">{errors.maritalStatus.message}</p>}
-      </div>
+      </FormField>
 
-      <div className="space-y-2">
-        <Label htmlFor="annualIncome" className="text-lg">Annual Household Income <span className="text-red-500">*</span></Label>
-        <Input 
-          id="annualIncome" 
-          type="number"
-          {...form.register("annualIncome")} 
-          placeholder="Annual Income (Numbers only)" 
-          className="text-lg py-6"
-          data-testid="input-annualIncome"
-        />
-        {errors.annualIncome && <p className="text-sm text-red-500">{errors.annualIncome.message}</p>}
-      </div>
+      <FormField label="Annual Household Income" required error={errors.annualIncome}>
+        <div className="relative">
+          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 font-medium">$</span>
+          <Input 
+            {...form.register("annualIncome")} 
+            className="pl-8 h-12 text-lg font-medium bg-gray-50/50 border-gray-200" 
+            placeholder="0"
+          />
+        </div>
+        <p className="text-xs text-muted-foreground mt-1.5 ml-1">Enter numbers only, no commas.</p>
+      </FormField>
     </div>
   );
 
   const Step3 = () => (
     <div className="space-y-6">
-      <div className="space-y-2">
-        <Label htmlFor="streetAddress">Street Address <span className="text-red-500">*</span></Label>
-        <Input id="streetAddress" {...form.register("streetAddress")} placeholder="Street Address" data-testid="input-streetAddress" />
-        {errors.streetAddress && <p className="text-sm text-red-500">{errors.streetAddress.message}</p>}
-      </div>
+      <FormField label="Street Address" required error={errors.streetAddress}>
+        <Input {...form.register("streetAddress")} className="h-11 bg-gray-50/50 border-gray-200" placeholder="123 Main St" />
+      </FormField>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="space-y-2 md:col-span-1">
-          <Label htmlFor="city">City <span className="text-red-500">*</span></Label>
-          <Input id="city" {...form.register("city")} placeholder="City" data-testid="input-city" />
-          {errors.city && <p className="text-sm text-red-500">{errors.city.message}</p>}
+      <div className="grid grid-cols-1 md:grid-cols-6 gap-6">
+        <div className="md:col-span-3">
+          <FormField label="City" required error={errors.city}>
+            <Input {...form.register("city")} className="h-11 bg-gray-50/50 border-gray-200" placeholder="New York" />
+          </FormField>
         </div>
-        <div className="space-y-2">
-          <Label htmlFor="state">State <span className="text-red-500">*</span></Label>
-          <Controller
-            control={control}
-            name="state"
-            render={({ field }) => (
-              <Select onValueChange={field.onChange} defaultValue={field.value}>
-                <SelectTrigger>
-                  <SelectValue placeholder="State" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="NY">New York</SelectItem>
-                  <SelectItem value="NJ">New Jersey</SelectItem>
-                  <SelectItem value="CT">Connecticut</SelectItem>
-                  <SelectItem value="PA">Pennsylvania</SelectItem>
-                  {/* Add more as needed */}
-                </SelectContent>
-              </Select>
-            )}
-          />
-          {errors.state && <p className="text-sm text-red-500">{errors.state.message}</p>}
+        <div className="md:col-span-1">
+          <FormField label="State" required error={errors.state}>
+             <Input {...form.register("state")} className="h-11 bg-gray-50/50 border-gray-200" placeholder="NY" />
+          </FormField>
         </div>
-        <div className="space-y-2">
-          <Label htmlFor="zip">ZIP <span className="text-red-500">*</span></Label>
-          <Input id="zip" {...form.register("zip")} placeholder="ZIP" maxLength={5} data-testid="input-zip" />
-          {errors.zip && <p className="text-sm text-red-500">{errors.zip.message}</p>}
+        <div className="md:col-span-2">
+          <FormField label="ZIP Code" required error={errors.zip}>
+            <Input {...form.register("zip")} className="h-11 bg-gray-50/50 border-gray-200" placeholder="10001" maxLength={5} />
+          </FormField>
         </div>
       </div>
 
-      <div className="space-y-2 md:w-1/2">
-        <Label htmlFor="contactNumber">Contact Number <span className="text-red-500">*</span></Label>
-        <Input id="contactNumber" type="tel" {...form.register("contactNumber")} placeholder="(555) 555-5555" data-testid="input-contactNumber" />
-        {errors.contactNumber && <p className="text-sm text-red-500">{errors.contactNumber.message}</p>}
-      </div>
+      <FormField label="Contact Number" required error={errors.contactNumber}>
+        <Input type="tel" {...form.register("contactNumber")} className="h-11 bg-gray-50/50 border-gray-200" placeholder="(555) 123-4567" />
+      </FormField>
     </div>
   );
 
   const Step4 = () => (
-    <div className="space-y-8">
-      <div className="space-y-2 md:w-1/2">
-        <Label htmlFor="householdSize" className="text-lg">How Many People live in your household? <span className="text-red-500">*</span></Label>
+    <div className="space-y-8 max-w-2xl mx-auto">
+      <FormField label="Household Size" required error={errors.householdSize}>
         <Input 
-          id="householdSize" 
           type="number" 
           min="1"
           {...form.register("householdSize")} 
-          data-testid="input-householdSize"
+          className="h-12 bg-gray-50/50 border-gray-200"
         />
-        {errors.householdSize && <p className="text-sm text-red-500">{errors.householdSize.message}</p>}
-      </div>
+      </FormField>
 
-      <div className="space-y-4">
-        <Label className="text-lg">Your Highest Level of Education <span className="text-red-500">*</span></Label>
+      <FormField label="Highest Level of Education" required error={errors.education}>
         <Controller
           control={control}
           name="education"
           render={({ field }) => (
-            <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {[
-                "None", "Primary", "Vocational", "High School/GED", 
-                "College", "Bachelor's Degree", "Trade School", "Other"
-              ].map((edu) => (
-                <div key={edu} className="flex items-center space-x-2">
-                  <RadioGroupItem value={edu} id={`edu-${edu}`} />
-                  <Label htmlFor={`edu-${edu}`}>{edu}</Label>
-                </div>
-              ))}
-            </RadioGroup>
+            <Select onValueChange={field.onChange} value={field.value}>
+              <SelectTrigger className="h-12 bg-gray-50/50 border-gray-200">
+                <SelectValue placeholder="Select education level" />
+              </SelectTrigger>
+              <SelectContent>
+                {["None", "Primary", "Vocational", "High School/GED", "College", "Bachelor's Degree", "Trade School", "Other"].map(s => (
+                  <SelectItem key={s} value={s}>{s}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           )}
         />
-        {errors.education && <p className="text-sm text-red-500">{errors.education.message}</p>}
-      </div>
+      </FormField>
 
-      <div className="space-y-4">
-        <Label className="text-lg">Rural Status <span className="text-red-500">*</span></Label>
+      <FormField label="Rural Area Status" required error={errors.ruralStatus}>
         <Controller
           control={control}
           name="ruralStatus"
           render={({ field }) => (
-            <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="space-y-2">
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="I live in a rural area" id="rural-yes" />
-                <Label htmlFor="rural-yes">I live in a rural area</Label>
-              </div>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="I do not live in a rural area" id="rural-no" />
-                <Label htmlFor="rural-no">I do not live in a rural area</Label>
-              </div>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="I choose not to respond" id="rural-skip" />
-                <Label htmlFor="rural-skip">I choose not to respond</Label>
-              </div>
+            <RadioGroup onValueChange={field.onChange} value={field.value} className="space-y-3">
+              {["I live in a rural area", "I do not live in a rural area", "I choose not to respond"].map((opt) => (
+                <label key={opt} className={cn(
+                  "flex items-center space-x-3 p-4 rounded-xl border cursor-pointer transition-all",
+                  field.value === opt ? "bg-primary/5 border-primary ring-1 ring-primary" : "bg-white border-gray-200 hover:border-primary/50"
+                )}>
+                  <RadioGroupItem value={opt} id={opt} />
+                  <span className="text-sm font-medium text-gray-700">{opt}</span>
+                </label>
+              ))}
             </RadioGroup>
           )}
         />
-        {errors.ruralStatus && <p className="text-sm text-red-500">{errors.ruralStatus.message}</p>}
-      </div>
+      </FormField>
 
-      <div className="space-y-4">
-        <Label className="text-lg">English Proficiency <span className="text-red-500">*</span></Label>
+      <FormField label="English Proficiency" required error={errors.englishProficiency}>
         <Controller
           control={control}
           name="englishProficiency"
           render={({ field }) => (
-            <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="space-y-2">
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="Yes, I'm fluent in English" id="eng-yes" />
-                <Label htmlFor="eng-yes">Yes, I'm fluent in English</Label>
-              </div>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="No, I'm not good with English" id="eng-no" />
-                <Label htmlFor="eng-no">No, I'm not good with English</Label>
-              </div>
+            <RadioGroup onValueChange={field.onChange} value={field.value} className="grid grid-cols-2 gap-4">
+              {["Yes, I'm fluent in English", "No, I'm not good with English"].map((opt) => (
+                <label key={opt} className={cn(
+                  "flex items-center justify-center p-4 rounded-xl border cursor-pointer text-center transition-all h-20",
+                  field.value === opt ? "bg-primary/5 border-primary ring-1 ring-primary" : "bg-white border-gray-200 hover:border-primary/50"
+                )}>
+                  <RadioGroupItem value={opt} id={opt} className="sr-only" />
+                  <span className="text-sm font-medium text-gray-700">{opt === "Yes, I'm fluent in English" ? "Fluent" : "Not Fluent"}</span>
+                </label>
+              ))}
             </RadioGroup>
           )}
         />
-        {errors.englishProficiency && <p className="text-sm text-red-500">{errors.englishProficiency.message}</p>}
-      </div>
+      </FormField>
     </div>
   );
 
   const Step5 = () => (
     <div className="space-y-8">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        <div className="space-y-4">
-          <Label className="text-lg">Are you a veteran? <span className="text-red-500">*</span></Label>
+        <FormField label="Are you a veteran?" required error={errors.veteran}>
           <Controller
             control={control}
             name="veteran"
             render={({ field }) => (
-              <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="space-y-2">
-                <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="Yes" id="vet-yes" />
-                  <Label htmlFor="vet-yes">Yes</Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="No" id="vet-no" />
-                  <Label htmlFor="vet-no">No</Label>
-                </div>
+              <RadioGroup onValueChange={field.onChange} value={field.value} className="flex gap-4">
+                {["Yes", "No"].map(opt => (
+                  <label key={opt} className={cn(
+                    "flex-1 flex items-center justify-center p-3 rounded-lg border cursor-pointer transition-all",
+                    field.value === opt ? "bg-primary/5 border-primary text-primary font-medium" : "bg-white border-gray-200"
+                  )}>
+                    <RadioGroupItem value={opt} className="sr-only" />
+                    <span>{opt}</span>
+                  </label>
+                ))}
               </RadioGroup>
             )}
           />
-          {errors.veteran && <p className="text-sm text-red-500">{errors.veteran.message}</p>}
-        </div>
-
-        <div className="space-y-4">
-          <Label className="text-lg">Are you currently in the military? <span className="text-red-500">*</span></Label>
+        </FormField>
+        
+        <FormField label="Active Military?" required error={errors.military}>
           <Controller
             control={control}
             name="military"
             render={({ field }) => (
-              <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-4">
-                <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="Yes" id="mil-yes" />
-                  <Label htmlFor="mil-yes">Yes</Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="No" id="mil-no" />
-                  <Label htmlFor="mil-no">No</Label>
-                </div>
+              <RadioGroup onValueChange={field.onChange} value={field.value} className="flex gap-4">
+                {["Yes", "No"].map(opt => (
+                  <label key={opt} className={cn(
+                    "flex-1 flex items-center justify-center p-3 rounded-lg border cursor-pointer transition-all",
+                    field.value === opt ? "bg-primary/5 border-primary text-primary font-medium" : "bg-white border-gray-200"
+                  )}>
+                    <RadioGroupItem value={opt} className="sr-only" />
+                    <span>{opt}</span>
+                  </label>
+                ))}
               </RadioGroup>
             )}
           />
-          {errors.military && <p className="text-sm text-red-500">{errors.military.message}</p>}
-        </div>
+        </FormField>
       </div>
 
-      <div className="space-y-4">
-        <Label className="text-lg">Your Race? <span className="text-red-500">*</span></Label>
-        <Controller
+      <FormField label="Race / Ethnicity" required error={errors.race}>
+         <Controller
           control={control}
           name="race"
           render={({ field }) => (
-            <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="space-y-2">
-              {[
-                "African American", "White Non-Hispanic", "Hispanic", 
-                "American Indian/ Alaskan Native", "Hawaiian/Pacific Islander", 
-                "Other Multiple Race/ Non-Hispanic", "Choose not to respond"
-              ].map((race) => (
-                <div key={race} className="flex items-center space-x-2">
-                  <RadioGroupItem value={race} id={`race-${race}`} />
-                  <Label htmlFor={`race-${race}`}>{race}</Label>
-                </div>
-              ))}
-            </RadioGroup>
+            <Select onValueChange={field.onChange} value={field.value}>
+              <SelectTrigger className="h-12 bg-gray-50/50 border-gray-200">
+                <SelectValue placeholder="Select your background" />
+              </SelectTrigger>
+              <SelectContent>
+                {[
+                  "African American", "White Non-Hispanic", "Hispanic", 
+                  "American Indian/ Alaskan Native", "Hawaiian/Pacific Islander", 
+                  "Other Multiple Race/ Non-Hispanic", "Choose not to respond"
+                ].map(s => (
+                  <SelectItem key={s} value={s}>{s}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           )}
         />
-        {errors.race && <p className="text-sm text-red-500">{errors.race.message}</p>}
-      </div>
+      </FormField>
 
-      <div className="space-y-4">
-        <Label className="text-lg">How did you hear about us? (check all that apply)</Label>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <Separator className="my-6" />
+
+      <FormField label="How did you hear about us?" className="space-y-3">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
           {[
             "Agency", "Email", "Social Media", "Realtor", "Workshop", 
             "Friend/Relative", "Lender", "Mailer", "Seminar", "HUD", 
             "Walk-In", "Word of Mouth", "Other"
           ].map((source) => (
-            <div key={source} className="flex items-center space-x-2">
-              <Controller
-                control={control}
-                name="referralSource"
-                render={({ field }) => (
+            <Controller
+              key={source}
+              control={control}
+              name="referralSource"
+              render={({ field }) => (
+                <label className={cn(
+                  "flex items-center space-x-2 p-3 rounded-lg border cursor-pointer transition-all text-sm",
+                  field.value.includes(source) 
+                    ? "bg-primary/5 border-primary text-primary" 
+                    : "bg-white border-gray-200 hover:bg-gray-50"
+                )}>
                   <Checkbox 
-                    id={`source-${source}`} 
                     checked={field.value.includes(source)}
                     onCheckedChange={(checked) => {
-                      if (checked) {
-                        field.onChange([...field.value, source]);
-                      } else {
-                        field.onChange(field.value.filter((v) => v !== source));
-                      }
+                      if (checked) field.onChange([...field.value, source]);
+                      else field.onChange(field.value.filter((v) => v !== source));
                     }}
+                    className={cn(field.value.includes(source) ? "border-primary data-[state=checked]:bg-primary" : "")}
                   />
-                )}
-              />
-              <Label htmlFor={`source-${source}`}>{source}</Label>
-            </div>
+                  <span>{source}</span>
+                </label>
+              )}
+            />
           ))}
         </div>
-      </div>
+      </FormField>
 
-      <div className="space-y-4">
-        <Label className="text-lg">On what date would you like to attend the workshop? <span className="text-red-500">*</span></Label>
+      <FormField label="Select Workshop Date" required error={errors.workshopDate}>
         <Controller
           control={control}
           name="workshopDate"
           render={({ field }) => (
-            <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="space-y-2">
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="March 14 and 21, 2026" id="date-1" />
-                <Label htmlFor="date-1">March 14 and 21, 2026</Label>
-              </div>
-              <div className="flex items-center space-x-2">
-                <RadioGroupItem value="April 11 and 18, 2026" id="date-2" />
-                <Label htmlFor="date-2">April 11 and 18, 2026</Label>
-              </div>
+            <RadioGroup onValueChange={field.onChange} value={field.value} className="space-y-3">
+              {["March 14 and 21, 2026", "April 11 and 18, 2026"].map((date) => (
+                <label key={date} className={cn(
+                  "flex items-center justify-between p-4 rounded-xl border cursor-pointer transition-all group",
+                  field.value === date ? "bg-primary/5 border-primary shadow-sm" : "bg-white border-gray-200 hover:border-primary/50"
+                )}>
+                  <div className="flex items-center space-x-3">
+                    <RadioGroupItem value={date} id={date} className={cn(field.value === date ? "border-primary text-primary" : "")} />
+                    <span className={cn("font-medium", field.value === date ? "text-primary" : "text-gray-700")}>{date}</span>
+                  </div>
+                  {field.value === date && <Check className="w-5 h-5 text-primary" />}
+                </label>
+              ))}
             </RadioGroup>
           )}
         />
-        {errors.workshopDate && <p className="text-sm text-red-500">{errors.workshopDate.message}</p>}
-      </div>
+      </FormField>
     </div>
   );
 
   const Step6 = () => (
-    <div className="space-y-8 text-center">
-      <div className="space-y-4 mb-8">
-        <h2 className="text-2xl font-bold text-[#00844a]">Thank you for your interest in IMPACCT Brooklyn's First Time Home Buyer Program.</h2>
-        <p className="text-gray-600 max-w-2xl mx-auto">
-          After completing this form, you will receive a link to register for the next workshop 5-10 business days before the scheduled session.
-        </p>
-        <p className="text-gray-600 max-w-2xl mx-auto font-medium">
-          Please note that the Zoom registration is unique to you and cannot be transferred or shared with others.
-        </p>
+    <div className="text-center py-4">
+      <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+        <Home className="w-10 h-10 text-primary" />
       </div>
+      
+      <h2 className="text-3xl font-heading font-bold text-gray-900 mb-4">Almost There!</h2>
+      <p className="text-gray-600 max-w-lg mx-auto mb-8">
+        Thank you for your interest in the IMPACCT Brooklyn First Time Home Buyer Program. Please review and accept the terms to complete your registration.
+      </p>
 
-      <Card className="bg-gray-50 border-gray-200 text-left">
-        <CardContent className="p-6 space-y-4">
+      <Card className="text-left bg-gray-50/80 border-gray-200 shadow-none mb-8">
+        <CardHeader>
+          <CardTitle className="text-base font-semibold flex items-center gap-2">
+            <div className="w-1 h-4 bg-primary rounded-full" />
+            Privacy & Consent
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-6">
           <p className="text-sm text-gray-600 leading-relaxed">
             These programs are funded by Federal and State agencies, Private Funders and Individual Donors. We are required to collect demographic information in order to process your pre-registration. Information will be used solely to evaluate programs and the people to whom the program is serving. Personal information will never be shared and will be treated with strict confidentiality.
           </p>
-          
-          <div className="pt-4">
+
+          <div className="space-y-4 pt-2">
             <Controller
               control={control}
               name="consent"
               render={({ field }) => (
-                <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="space-y-3">
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="accept" id="consent-accept" />
-                    <Label htmlFor="consent-accept" className="font-medium">I accept</Label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="reject" id="consent-reject" />
-                    <Label htmlFor="consent-reject" className="font-medium">I do not accept</Label>
-                  </div>
+                <RadioGroup onValueChange={field.onChange} value={field.value} className="space-y-3">
+                  <label className={cn(
+                    "flex items-center space-x-3 p-4 rounded-xl border cursor-pointer transition-all",
+                    field.value === "accept" ? "bg-white border-primary shadow-sm ring-1 ring-primary/20" : "bg-white border-gray-200 hover:bg-gray-50"
+                  )}>
+                    <RadioGroupItem value="accept" id="accept" />
+                    <div className="flex flex-col">
+                      <span className="font-medium text-gray-900">I Accept the Terms</span>
+                      <span className="text-xs text-gray-500">I agree to the privacy statement above</span>
+                    </div>
+                  </label>
+                  
+                  <label className={cn(
+                    "flex items-center space-x-3 p-4 rounded-xl border cursor-pointer transition-all",
+                    field.value === "reject" ? "bg-white border-destructive/50" : "bg-white border-gray-200 hover:bg-gray-50"
+                  )}>
+                    <RadioGroupItem value="reject" id="reject" />
+                    <span className="font-medium text-gray-700">I Do Not Accept</span>
+                  </label>
                 </RadioGroup>
               )}
             />
-            {errors.consent && <p className="text-sm text-red-500 mt-2">{errors.consent.message}</p>}
+            {errors.consent && <p className="text-sm text-red-500 font-medium text-center">{errors.consent.message}</p>}
           </div>
         </CardContent>
       </Card>
+      
+      <div className="bg-blue-50/80 p-4 rounded-xl text-sm text-blue-700 border border-blue-100">
+        You will receive a workshop registration link 5-10 days before the session.
+      </div>
     </div>
   );
 
   return (
-    <div className="min-h-screen bg-gray-50/50 py-12 px-4 sm:px-6 lg:px-8 font-sans">
+    <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8 font-sans selection:bg-primary/20">
       <div className="max-w-4xl mx-auto space-y-8">
-        {/* Header Logo Area */}
-        <div className="flex flex-col items-center mb-10">
-          <div className="w-full max-w-[200px] mb-6">
-            {/* Placeholder for logo - using text for now or could generate an image */}
-            <div className="bg-[#00844a] text-white p-4 text-center font-bold text-xl rounded">
-              IMPACCT Brooklyn
-            </div>
+        
+        {/* Modern Header */}
+        <div className="text-center space-y-4 mb-12">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-gray-200 shadow-sm text-sm font-medium text-gray-600 mb-4">
+            <Home className="w-4 h-4 text-primary" />
+            <span>IMPACCT Brooklyn</span>
           </div>
-          <h1 className="text-3xl font-bold text-gray-900 text-center">First Time Home Buyer Registration</h1>
+          <h1 className="text-4xl md:text-5xl font-heading font-bold text-gray-900 tracking-tight">
+            Begin Your <span className="text-primary relative inline-block">
+              Home Journey
+              <svg className="absolute w-full h-2 bottom-1 left-0 text-primary/20 -z-10" viewBox="0 0 100 10" preserveAspectRatio="none">
+                <path d="M0 5 Q 50 10 100 5" stroke="currentColor" strokeWidth="8" fill="none" />
+              </svg>
+            </span>
+          </h1>
+          <p className="text-lg text-gray-500 max-w-2xl mx-auto">
+            Join our First Time Home Buyer Program. Complete the registration below to get started.
+          </p>
         </div>
 
         <ProgressIndicator currentStep={step} />
+        <MobileProgress currentStep={step} />
 
-        <Card className="border-t-4 border-t-[#00844a] shadow-lg bg-white">
-          <CardContent className="p-6 sm:p-10">
-            {/* Top Notice - visible on all steps except maybe 6 where it's repeated differently */}
-            {step < 6 && (
-              <div className="bg-blue-50 border-l-4 border-blue-500 p-4 mb-8 rounded-r">
-                <p className="text-sm text-blue-800">
-                  After completing this form, you will receive a link to register for the next workshop 5-10 business days before the scheduled session.
-                  <br />
-                  <span className="font-semibold">Please note that the Zoom registration is unique to you and cannot be transferred or shared with others.</span>
-                </p>
-              </div>
-            )}
-
+        {/* Main Card */}
+        <Card className="border-0 shadow-2xl shadow-gray-200/50 bg-white/80 backdrop-blur-xl rounded-3xl overflow-hidden ring-1 ring-gray-100">
+          <div className="h-2 bg-gradient-to-r from-primary/80 to-primary w-full" />
+          <CardContent className="p-6 md:p-12">
             <form onSubmit={handleSubmit(onSubmit)}>
-              <AnimatePresence mode="wait">
+              <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={step}
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -20 }}
-                  transition={{ duration: 0.3 }}
+                  initial={{ opacity: 0, y: 10, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -10, scale: 0.98 }}
+                  transition={{ duration: 0.3, ease: "easeOut" }}
+                  className="min-h-[400px]"
                 >
                   {step === 1 && <Step1 />}
                   {step === 2 && <Step2 />}
@@ -656,38 +621,45 @@ export default function RegistrationForm() {
                 </motion.div>
               </AnimatePresence>
 
-              <div className="flex justify-between mt-10 pt-6 border-t border-gray-100">
-                {step > 1 ? (
-                  <Button 
-                    type="button" 
-                    onClick={prevStep}
-                    className="bg-[#00844a] hover:bg-[#006837] text-white min-w-[120px]"
-                  >
-                    <ChevronLeft className="w-4 h-4 mr-2" /> Previous
-                  </Button>
-                ) : <div></div>}
+              <div className="flex justify-between items-center mt-12 pt-8 border-t border-gray-100">
+                <Button 
+                  type="button" 
+                  variant="ghost" 
+                  onClick={prevStep}
+                  disabled={step === 1}
+                  className={cn(
+                    "text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-full px-6",
+                    step === 1 && "invisible"
+                  )}
+                >
+                  <ChevronLeft className="w-4 h-4 mr-2" /> Back
+                </Button>
 
                 {step < 6 ? (
                   <Button 
                     type="button" 
                     onClick={nextStep}
-                    className="bg-[#00844a] hover:bg-[#006837] text-white min-w-[120px]"
+                    className="bg-primary hover:bg-primary/90 text-white rounded-full px-8 h-12 shadow-lg shadow-primary/20 transition-all hover:scale-105 active:scale-95 text-base font-medium"
                   >
-                    Next <ChevronRight className="w-4 h-4 ml-2" />
+                    Next Step <ArrowRight className="w-4 h-4 ml-2" />
                   </Button>
                 ) : (
                   <Button 
                     type="submit" 
-                    className="bg-[#00844a] hover:bg-[#006837] text-white min-w-[120px] font-bold text-lg px-8 py-6"
                     disabled={!isValid && watch("consent") !== "accept"}
+                    className="bg-primary hover:bg-primary/90 text-white rounded-full px-10 h-14 shadow-xl shadow-primary/30 transition-all hover:scale-105 active:scale-95 text-lg font-bold"
                   >
-                    Send Registration <CheckCircle2 className="w-5 h-5 ml-2" />
+                    Complete Registration
                   </Button>
                 )}
               </div>
             </form>
           </CardContent>
         </Card>
+        
+        <p className="text-center text-xs text-gray-400 mt-8">
+          © {new Date().getFullYear()} IMPACCT Brooklyn. All rights reserved.
+        </p>
       </div>
     </div>
   );
