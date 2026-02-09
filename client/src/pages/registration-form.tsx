@@ -195,7 +195,11 @@ const Step2 = () => {
           control={control}
           name="gender"
           render={({ field }) => (
-            <div className="grid grid-cols-3 gap-3">
+            <RadioGroup 
+              onValueChange={field.onChange} 
+              value={field.value} 
+              className="grid grid-cols-3 gap-3"
+            >
               {["Male", "Female", "Non-Conforming"].map((opt) => (
                 <label key={opt} className={cn(
                   "cursor-pointer flex flex-col items-center justify-center p-4 rounded-xl border transition-all duration-200",
@@ -207,7 +211,7 @@ const Step2 = () => {
                   <span className="text-sm">{opt}</span>
                 </label>
               ))}
-            </div>
+            </RadioGroup>
           )}
         />
       </FormField>
