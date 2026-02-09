@@ -176,7 +176,13 @@ export default function RegistrationForm() {
           <Input type="email" {...form.register("email")} placeholder="jane@example.com" className="bg-gray-50/50 border-gray-200 focus:bg-white transition-all h-11" />
         </FormField>
         <FormField label="Date of Birth" required error={errors.dob}>
-          <Input type="date" {...form.register("dob")} className="bg-gray-50/50 border-gray-200 focus:bg-white transition-all h-11" />
+          <Input 
+            type="date" 
+            min="1900-01-01" 
+            max="2100-01-01" 
+            {...form.register("dob")} 
+            className="bg-gray-50/50 border-gray-200 focus:bg-white transition-all h-11 w-full block" 
+          />
         </FormField>
       </div>
 
@@ -199,7 +205,13 @@ export default function RegistrationForm() {
             <Input {...form.register("coApplicantLastName")} className="bg-white border-transparent shadow-sm focus:border-primary/20 h-11" />
           </FormField>
           <FormField label="Date of Birth" error={errors.coApplicantDob}>
-            <Input type="date" {...form.register("coApplicantDob")} className="bg-white border-transparent shadow-sm focus:border-primary/20 h-11" />
+            <Input 
+              type="date" 
+              min="1900-01-01" 
+              max="2100-01-01"
+              {...form.register("coApplicantDob")} 
+              className="bg-white border-transparent shadow-sm focus:border-primary/20 h-11 w-full block" 
+            />
           </FormField>
           <FormField label="Gender" error={errors.coApplicantGender}>
             <Controller
