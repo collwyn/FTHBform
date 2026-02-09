@@ -661,10 +661,6 @@ export default function RegistrationForm() {
         
         {/* Modern Header */}
         <div className="text-center space-y-4 mb-12">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-gray-200 shadow-sm text-sm font-medium text-gray-600 mb-4">
-            <Home className="w-4 h-4 text-primary" />
-            <span>IMPACCT Brooklyn</span>
-          </div>
           <h1 className="text-4xl md:text-5xl font-heading font-bold text-gray-900 tracking-tight">
             Begin Your <span className="text-primary relative inline-block">
               Home Journey
