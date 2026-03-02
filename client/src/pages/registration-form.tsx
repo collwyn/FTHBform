@@ -114,6 +114,12 @@ const Step1 = () => {
   const { register, control, formState: { errors } } = useFormContext<RegistrationFormData>();
   return (
     <div className="space-y-8">
+      {/* Honeypot field - visually hidden but accessible to bots */}
+      <div style={{ position: "absolute", opacity: 0, top: -9999, left: -9999 }} aria-hidden="true">
+        <label htmlFor="_honey">Please leave this field empty</label>
+        <input type="text" id="_honey" tabIndex={-1} autoComplete="off" {...register("_honey")} />
+      </div>
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <FormField label="First Name" required error={errors.firstName}>
           <Input {...register("firstName")} placeholder="Jane" className="bg-gray-50/50 border-gray-200 focus:bg-white transition-all h-11" />
@@ -597,6 +603,17 @@ export default function RegistrationForm() {
   const prevStep = () => { if (step > 1) setStep(s => s - 1); };
 
   const onSubmit = async (data: RegistrationFormData) => {
+    // Check honeypot field
+    if (data._honey) {
+      console.warn("Spam submission prevented");
+      toast({
+        title: "Registration Complete",
+        description: "We've received your information successfully.",
+        className: "bg-primary text-primary-foreground border-none",
+      });
+      return;
+    }
+
     // Prepare data payload for Make.com webhook
     const payload = {
       "ZIP": data.zip,

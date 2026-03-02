@@ -4,6 +4,9 @@ import { z } from "zod";
 const empty = (val: string | undefined | null) => !val || val.trim() === "";
 
 const baseSchema = z.object({
+  // Honeypot field (should remain empty)
+  _honey: z.string().max(0, "Bot detected").optional(),
+
   // Step 1: Personal Info
   firstName: z.string().min(1, "First name is required"),
   lastName: z.string().min(1, "Last name is required"),

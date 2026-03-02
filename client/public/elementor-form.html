@@ -486,6 +486,12 @@
     <div class="card-top-bar"></div>
     <form id="impacctForm" onsubmit="return false;">
       
+      <!-- Honeypot Field (visually hidden) -->
+      <div style="position: absolute; opacity: 0; top: -9999px; left: -9999px;" aria-hidden="true">
+        <label for="_honey">Please leave this field empty</label>
+        <input type="text" name="_honey" id="_honey" tabindex="-1" autocomplete="off">
+      </div>
+
       <!-- STEP 1: Personal -->
       <div class="step-content" id="step-1">
         <div class="form-grid form-grid-2">
@@ -979,6 +985,19 @@
   }
 
   async function submitForm() {
+    // Check honeypot
+    const honey = form.querySelector('input[name="_honey"]').value;
+    if (honey) {
+      console.warn('Spam submission prevented');
+      // Show success anyway to confuse bots
+      formControls.style.display = 'none';
+      document.getElementById('step-6').classList.add('hidden');
+      successView.classList.remove('hidden');
+      successView.style.display = 'block';
+      root.scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+
     const btn = btnSubmit;
     const originalText = btn.innerHTML;
     btn.innerHTML = 'Sending...';
